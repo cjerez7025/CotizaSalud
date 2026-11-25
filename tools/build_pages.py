@@ -230,28 +230,8 @@ PAGES_CSS = '''/* Estilos de las paginas internas (planes, guias). Complementa s
 
 
 def phone_script(webapp):
-    return '''<script>
-(function(){
-  var URL_ = '%s';
-  try{
-    fetch(URL_, { method: 'GET' })
-      .then(function(r){ return r.json(); })
-      .then(function(data){
-        if(!data) return;
-        var ej = data.ejecutiva || {};
-        var tel = ej.telefono || data.celular;
-        if(!tel) return;
-        var d = tel.toString().replace(/[^0-9]/g, '');
-        if(!d) return;
-        var wsp = 'https://wa.me/' + d + '?text=' + encodeURIComponent('Hola, quiero cotizar un seguro de salud Bupa');
-        document.querySelectorAll('.js-wsp-link').forEach(function(a){ a.setAttribute('href', wsp); });
-        document.querySelectorAll('.js-phone-number').forEach(function(el){ el.textContent = tel; });
-        document.querySelectorAll('.js-phone-tel').forEach(function(a){ a.setAttribute('href', 'tel:+' + d); });
-      })
-      .catch(function(e){ console.error('config celular error', e); });
-  }catch(e){ console.error('config celular error', e); }
-})();
-</script>''' % shared['webapp']
+    # Teléfono, correo y ejecutiva van fijos en el HTML; ya no se leen de Google Sheets.
+    return ''
 
 
 def ld(obj):
@@ -260,13 +240,13 @@ def ld(obj):
 
 BG_FX = '<div class="bg-fx" aria-hidden="true"><i class="grid-bg"></i><i class="orb o1"></i><i class="orb o2"></i><i class="orb o3"></i></div>'
 
-WSP_URL = 'https://wa.me/56936205530?text=Hola%2C%20quiero%20cotizar%20un%20seguro%20complementario%20de%20salud'
+WSP_URL = 'https://wa.me/56985937193?text=Hola%2C%20quiero%20cotizar%20un%20seguro%20complementario%20de%20salud'
 
 
 def _min_header():
     logo = re.search(r'<a class="logo".*?</a>', shared['header'], re.S).group(0)
     return ('<header><div class="wrap nav">' + logo + '<div class="nav-actions">'
-            '<div class="nav-phone">Asesoría telefónica<b class="js-phone-number">+56936205530</b></div>'
+            '<div class="nav-phone">Asesoría telefónica<b class="js-phone-number">+56985937193</b></div>'
             '<a href="' + WSP_URL + '" class="btn btn-wsp js-wsp-link" target="_blank" rel="noopener">'
             '<svg class="icon-wsp" aria-hidden="true"><use href="#icon-wsp"></use></svg> WhatsApp</a></div></div></header>')
 
@@ -827,9 +807,9 @@ def build_ads_landing(by_slug):
       <div class="comparator" style="margin-top:26px;max-width:460px;">
         <div class="comparator-body">
           <div class="advisor-top">
-            <img class="advisor-photo" src="/images/brand/lorena-sotomayor.webp" width="80" height="80" alt="Lorena Sotomayor, ejecutiva de Bupa Seguros">
+            <img class="advisor-photo" src="/images/brand/veronica-palacios.webp" width="80" height="80" alt="Verónica Palacios, ejecutiva de Bupa Seguros">
             <div>
-              <p class="advisor-name">Lorena Sotomayor</p>
+              <p class="advisor-name">Verónica Palacios</p>
               <p class="advisor-role">Gestora Comercial · Bupa Seguros</p>
             </div>
           </div>
