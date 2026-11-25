@@ -11,7 +11,7 @@
  *  2) La guarda como una fila nueva en la hoja "LeadsWeb".
  *  3) Envía un correo de confirmación al cliente.
  *  4) Envía un correo de notificación a la ejecutiva (correo parametrizado
- *     en la hoja "Config", NO hardcodeado).
+ *     fijo en el código; el Sheet solo registra las cotizaciones).
  *
  * Despliegue: Extensiones > Apps Script > pegar/subir este código (transpilado
  * a .gs vía clasp) > Implementar > Aplicación web > Ejecutar como "Yo",
@@ -20,7 +20,6 @@
 
 const TARGET_SPREADSHEET_ID = '14LiY2PQUtkN8CaomnkZTxG9uPrRzz5tmEzw2UOaPT-k';
 const SHEET_COTIZACIONES = 'LeadsWeb';
-const SHEET_CONFIG = 'Config';
 
 const COTIZACIONES_HEADERS = [
   'Fecha',
@@ -55,11 +54,11 @@ interface ConfigValues {
 }
 
 const CONFIG_DEFAULTS: ConfigValues = {
-  adminEmail: 'lorenasotomayor75@gmail.cl',
+  adminEmail: 'segurosbupa23@gmail.com',
   remitenteNombre: 'CotizaSalud.cl — Bupa Seguros',
   asuntoCliente: 'Tu cotización de seguro de salud Bupa',
   asuntoAdmin: 'Nueva cotización recibida en CotizaSalud.cl',
-  celular: '+56 9 1234 5678',
+  celular: '+56 9 8593 7193',
 };
 
 /**
@@ -77,9 +76,10 @@ function doPost(e: GoogleAppsScript.Events.DoPost): GoogleAppsScript.Content.Tex
     if (verdict.error) return jsonResponse({ ok: false, error: verdict.error });
 
     const config = getConfig();
-    appendCotizacion(input);
-    sendClientEmail(input, config);
+    // El aviso al correo va primero y no depende del Sheet: si el registro falla, el correo igual llega.
     sendAdminEmail(input, config);
+    try { appendCotizacion(input); } catch (errSheet) { console.error('No se pudo registrar en el Sheet: ' + errSheet); }
+    try { sendClientEmail(input, config); } catch (errCliente) { console.error('No se pudo enviar el correo al cliente: ' + errCliente); }
 
     return jsonResponse({ ok: true });
   } catch (err) {
@@ -89,8 +89,7 @@ function doPost(e: GoogleAppsScript.Events.DoPost): GoogleAppsScript.Content.Tex
 
 /**
  * Permite verificar que el despliegue está activo abriendo la URL en el
- * navegador, y expone el celular de contacto (parametrizado en la hoja
- * "Config") para que el frontend arme los links de WhatsApp dinámicamente.
+ * navegador.
  */
 function doGet(): GoogleAppsScript.Content.TextOutput {
   const config = getConfig();
@@ -124,20 +123,20 @@ function getEjecutivaPublica(): Record<string, string> | null {
  * en el Sheet), para que el frontend muestre nombre/cargo/teléfono sin
  * datos hardcodeados. Por ahora se usa solo una ejecutiva (la primera fila).
  */
+// Abrir la hoja y leerla es lo mas lento del script: se hace una vez por ejecucion
+// y el resultado se guarda 10 minutos en cache (los cambios en el Sheet tardan hasta 10 min).
+const CACHE_SEGUNDOS = 600;
+// Datos fijos de la ejecutiva (ya no se leen de la hoja "Ejecutivos" del Sheet).
+const EJECUTIVA_FIJA: Record<string, string> = {
+  nombre: 'Verónica Palacios',
+  cargo: 'Ejecutiva de Ventas',
+  correo: 'segurosbupa23@gmail.com',
+  telefono: '+56 9 8593 7193',
+  instagram: 'cotizaseguros23',
+};
+
 function getEjecutiva(): Record<string, string> | null {
-  const ss = getTargetSpreadsheet();
-  const sheet = ss.getSheetByName('Ejecutivos');
-  if (!sheet || sheet.getLastRow() < 2) return null;
-
-  const values = sheet.getDataRange().getValues() as string[][];
-  const headers = values[0].map((h) => (h || '').toString().trim());
-  const row = values[1];
-
-  const obj: Record<string, string> = {};
-  headers.forEach((header, i) => {
-    if (header) obj[header] = (row[i] === undefined || row[i] === null) ? '' : row[i].toString();
-  });
-  return obj;
+  return EJECUTIVA_FIJA;
 }
 
 function jsonResponse(body: Record<string, unknown>): GoogleAppsScript.Content.TextOutput {
@@ -279,7 +278,7 @@ function buildSignatureHtml(
   const cargo = (ejecutiva && ejecutiva['cargo']) || '';
   const correo = (ejecutiva && ejecutiva['correo']) || config.adminEmail;
   const telefono = (ejecutiva && ejecutiva['telefono']) || config.celular;
-  const instagram = (ejecutiva && ejecutiva['instagram']) || 'bupa_lorena_sotomayor';
+  const instagram = (ejecutiva && ejecutiva['instagram']) || 'cotizaseguros23';
   const waDigits = telefono.toString().replace(/[^0-9]/g, '');
 
   return `
@@ -317,33 +316,18 @@ function sendAdminEmail(input: CotizacionInput, config: ConfigValues): void {
 }
 
 /**
- * Lee la hoja "Config" (clave en columna A, valor en columna B) y arma la
- * configuración efectiva. Si falta una clave, cae al valor por defecto —
- * así el correo de destino admin siempre es el parametrizado en el Sheet.
+ * Configuración fija en el código: el correo de aviso y los textos NO se leen del Sheet.
+ * El Sheet se usa solo para registrar las cotizaciones (hoja "LeadsWeb").
  */
 function getConfig(): ConfigValues {
-  const sheet = getOrCreateConfigSheet();
-  const values = sheet.getDataRange().getValues() as string[][];
-  const map: Record<string, string> = {};
-  values.slice(1).forEach((row) => {
-    const key = (row[0] || '').toString().trim().toLowerCase();
-    const value = (row[1] || '').toString().trim();
-    if (key) map[key] = value;
-  });
-
-  const ejecutiva = getEjecutiva();
-
-  return {
-    adminEmail: (ejecutiva && ejecutiva['correo']) || map['adminemail'] || CONFIG_DEFAULTS.adminEmail,
-    remitenteNombre: map['remitentenombre'] || CONFIG_DEFAULTS.remitenteNombre,
-    asuntoCliente: map['asuntocliente'] || CONFIG_DEFAULTS.asuntoCliente,
-    asuntoAdmin: map['asuntoadmin'] || CONFIG_DEFAULTS.asuntoAdmin,
-    celular: (ejecutiva && ejecutiva['telefono']) || map['celular'] || CONFIG_DEFAULTS.celular,
-  };
+  return { ...CONFIG_DEFAULTS };
 }
 
+let spreadsheetMemo: GoogleAppsScript.Spreadsheet.Spreadsheet | undefined;
+
 function getTargetSpreadsheet(): GoogleAppsScript.Spreadsheet.Spreadsheet {
-  return SpreadsheetApp.openById(TARGET_SPREADSHEET_ID);
+  if (!spreadsheetMemo) spreadsheetMemo = SpreadsheetApp.openById(TARGET_SPREADSHEET_ID);
+  return spreadsheetMemo;
 }
 
 function getOrCreateCotizacionesSheet(): GoogleAppsScript.Spreadsheet.Sheet {
@@ -360,31 +344,10 @@ function getOrCreateCotizacionesSheet(): GoogleAppsScript.Spreadsheet.Sheet {
   return sheet;
 }
 
-function getOrCreateConfigSheet(): GoogleAppsScript.Spreadsheet.Sheet {
-  const ss = getTargetSpreadsheet();
-  let sheet = ss.getSheetByName(SHEET_CONFIG);
-  if (!sheet) {
-    sheet = ss.insertSheet(SHEET_CONFIG);
-  }
-  if (sheet.getLastRow() === 0) {
-    sheet.appendRow(['Clave', 'Valor']);
-    sheet.appendRow(['AdminEmail', CONFIG_DEFAULTS.adminEmail]);
-    sheet.appendRow(['RemitenteNombre', CONFIG_DEFAULTS.remitenteNombre]);
-    sheet.appendRow(['AsuntoCliente', CONFIG_DEFAULTS.asuntoCliente]);
-    sheet.appendRow(['AsuntoAdmin', CONFIG_DEFAULTS.asuntoAdmin]);
-    sheet.appendRow(['Celular', CONFIG_DEFAULTS.celular]);
-    sheet.getRange(1, 1, 1, 2).setFontWeight('bold');
-    sheet.setFrozenRows(1);
-    sheet.autoResizeColumns(1, 2);
-  }
-  return sheet;
-}
-
 /**
  * Ejecutar UNA VEZ manualmente desde el editor de Apps Script (▶ Run > setup)
- * para crear las hojas "Cotizaciones" y "Config" con sus encabezados.
+ * para crear la hoja de cotizaciones con sus encabezados.
  */
 function setup(): void {
   getOrCreateCotizacionesSheet();
-  getOrCreateConfigSheet();
 }

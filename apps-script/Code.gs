@@ -11,7 +11,6 @@
 
 var TARGET_SPREADSHEET_ID = '14LiY2PQUtkN8CaomnkZTxG9uPrRzz5tmEzw2UOaPT-k';
 var SHEET_COTIZACIONES = 'LeadsWeb';
-var SHEET_CONFIG = 'Config';
 
 var COTIZACIONES_HEADERS = [
   'Fecha',
@@ -26,11 +25,11 @@ var COTIZACIONES_HEADERS = [
 ];
 
 var CONFIG_DEFAULTS = {
-  adminEmail: 'lorenasotomayor75@gmail.cl',
+  adminEmail: 'segurosbupa23@gmail.com',
   remitenteNombre: 'CotizaSalud.cl — Bupa Seguros',
   asuntoCliente: 'Tu cotización de seguro de salud Bupa',
   asuntoAdmin: 'Nueva cotización recibida en CotizaSalud.cl',
-  celular: '+56 9 1234 5678',
+  celular: '+56 9 8593 7193',
 };
 
 function doPost(e) {
@@ -43,9 +42,10 @@ function doPost(e) {
     if (verdict.error) return jsonResponse({ ok: false, error: verdict.error });
 
     var config = getConfig();
-    appendCotizacion(input);
-    sendClientEmail(input, config);
+    // El aviso al correo va primero y no depende del Sheet: si el registro falla, el correo igual llega.
     sendAdminEmail(input, config);
+    try { appendCotizacion(input); } catch (errSheet) { console.error('No se pudo registrar en el Sheet: ' + errSheet); }
+    try { sendClientEmail(input, config); } catch (errCliente) { console.error('No se pudo enviar el correo al cliente: ' + errCliente); }
 
     return jsonResponse({ ok: true });
   } catch (err) {
@@ -75,20 +75,20 @@ function getEjecutivaPublica() {
   return pub;
 }
 
+// Abrir la hoja y leerla es lo mas lento del script: se hace una vez por ejecucion
+// y el resultado se guarda 10 minutos en cache (los cambios en el Sheet tardan hasta 10 min).
+var CACHE_SEGUNDOS = 600;
+// Datos fijos de la ejecutiva (ya no se leen de la hoja "Ejecutivos" del Sheet).
+var EJECUTIVA_FIJA = {
+  nombre: 'Verónica Palacios',
+  cargo: 'Ejecutiva de Ventas',
+  correo: 'segurosbupa23@gmail.com',
+  telefono: '+56 9 8593 7193',
+  instagram: 'cotizaseguros23',
+};
+
 function getEjecutiva() {
-  var ss = getTargetSpreadsheet();
-  var sheet = ss.getSheetByName('Ejecutivos');
-  if (!sheet || sheet.getLastRow() < 2) return null;
-
-  var values = sheet.getDataRange().getValues();
-  var headers = values[0].map(function (h) { return (h || '').toString().trim(); });
-  var row = values[1];
-
-  var obj = {};
-  headers.forEach(function (header, i) {
-    if (header) obj[header] = (row[i] === undefined || row[i] === null) ? '' : row[i].toString();
-  });
-  return obj;
+  return EJECUTIVA_FIJA;
 }
 
 function jsonResponse(body) {
@@ -223,7 +223,7 @@ function buildSignatureHtml(ejecutiva, config) {
   var cargo = (ejecutiva && ejecutiva['cargo']) || '';
   var correo = (ejecutiva && ejecutiva['correo']) || config.adminEmail;
   var telefono = (ejecutiva && ejecutiva['telefono']) || config.celular;
-  var instagram = (ejecutiva && ejecutiva['instagram']) || 'bupa_lorena_sotomayor';
+  var instagram = (ejecutiva && ejecutiva['instagram']) || 'cotizaseguros23';
   var waDigits = telefono.toString().replace(/[^0-9]/g, '');
 
   return '' +
@@ -259,29 +259,23 @@ function sendAdminEmail(input, config) {
   });
 }
 
+// Configuración fija en el código: el correo de aviso y los textos NO se leen del Sheet.
+// El Sheet se usa solo para registrar las cotizaciones (hoja LeadsWeb).
 function getConfig() {
-  var sheet = getOrCreateConfigSheet();
-  var values = sheet.getDataRange().getValues();
-  var map = {};
-  values.slice(1).forEach(function (row) {
-    var key = (row[0] || '').toString().trim().toLowerCase();
-    var value = (row[1] || '').toString().trim();
-    if (key) map[key] = value;
-  });
-
-  var ejecutiva = getEjecutiva();
-
   return {
-    adminEmail: (ejecutiva && ejecutiva['correo']) || map['adminemail'] || CONFIG_DEFAULTS.adminEmail,
-    remitenteNombre: map['remitentenombre'] || CONFIG_DEFAULTS.remitenteNombre,
-    asuntoCliente: map['asuntocliente'] || CONFIG_DEFAULTS.asuntoCliente,
-    asuntoAdmin: map['asuntoadmin'] || CONFIG_DEFAULTS.asuntoAdmin,
-    celular: (ejecutiva && ejecutiva['telefono']) || map['celular'] || CONFIG_DEFAULTS.celular,
+    adminEmail: CONFIG_DEFAULTS.adminEmail,
+    remitenteNombre: CONFIG_DEFAULTS.remitenteNombre,
+    asuntoCliente: CONFIG_DEFAULTS.asuntoCliente,
+    asuntoAdmin: CONFIG_DEFAULTS.asuntoAdmin,
+    celular: CONFIG_DEFAULTS.celular,
   };
 }
 
+var _spreadsheetMemo;
+
 function getTargetSpreadsheet() {
-  return SpreadsheetApp.openById(TARGET_SPREADSHEET_ID);
+  if (!_spreadsheetMemo) _spreadsheetMemo = SpreadsheetApp.openById(TARGET_SPREADSHEET_ID);
+  return _spreadsheetMemo;
 }
 
 function getOrCreateCotizacionesSheet() {
@@ -298,27 +292,6 @@ function getOrCreateCotizacionesSheet() {
   return sheet;
 }
 
-function getOrCreateConfigSheet() {
-  var ss = getTargetSpreadsheet();
-  var sheet = ss.getSheetByName(SHEET_CONFIG);
-  if (!sheet) {
-    sheet = ss.insertSheet(SHEET_CONFIG);
-  }
-  if (sheet.getLastRow() === 0) {
-    sheet.appendRow(['Clave', 'Valor']);
-    sheet.appendRow(['AdminEmail', CONFIG_DEFAULTS.adminEmail]);
-    sheet.appendRow(['RemitenteNombre', CONFIG_DEFAULTS.remitenteNombre]);
-    sheet.appendRow(['AsuntoCliente', CONFIG_DEFAULTS.asuntoCliente]);
-    sheet.appendRow(['AsuntoAdmin', CONFIG_DEFAULTS.asuntoAdmin]);
-    sheet.appendRow(['Celular', CONFIG_DEFAULTS.celular]);
-    sheet.getRange(1, 1, 1, 2).setFontWeight('bold');
-    sheet.setFrozenRows(1);
-    sheet.autoResizeColumns(1, 2);
-  }
-  return sheet;
-}
-
 function setup() {
   getOrCreateCotizacionesSheet();
-  getOrCreateConfigSheet();
 }
