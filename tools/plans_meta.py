@@ -2,7 +2,7 @@
 SLUGS = [
     'cuidado-total-70', 'cuidado-total-80', 'cuidado-total-60', 'seguro-catastrofico',
     'proteccion-80-70', 'proteccion-70-70', 'proteccion-70-25', 'proteccion-ambulatorio-70',
-    'multisalud', 'complementa', 'integramedica-100', 'pymes-70-smart',
+    'multisalud', 'multisalud-pro', 'complementa', 'integramedica-100', 'pymes-70-smart',
     'adulto-mayor-integramedica-70', 'bupa-60-mas', 'mi-dental-integramedica',
 ]
 

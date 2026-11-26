@@ -71,12 +71,13 @@ PLAN_COPY = {
     'proteccion-80-70': dict(
         display='Bupa + Protección 80/70',
         who='Es exclusivo para afiliados a Fonasa.',
-        fit='Es para afiliados a Fonasa que quieren cobertura hospitalaria alta (80%) y ambulatoria (70%) sin deducible mientras dure la promoción, con atención en Clínica Bupa Santiago y en la red IntegraMédica. Incluye extensión catastrófica y seguro de vida por muerte accidental. Si prefieres 70% también en hospitalización, revisa + Protección 70/70.',
+        lead='80% de cobertura hospitalaria y 70% ambulatoria en Clínica Bupa Santiago, Clínica Bupa Reñaca y toda la red IntegraMédica, con extensión catastrófica hasta UF 9.500 y seguro de vida incluido.',
+        fit='Es para afiliados a Fonasa que quieren cobertura hospitalaria alta (80%) y ambulatoria (70%), con atención en Clínica Bupa Santiago, Clínica Bupa Reñaca y la red IntegraMédica. Incluye extensión catastrófica y seguro de vida por muerte accidental. Si prefieres 70% también en hospitalización, revisa + Protección 70/70.',
         related=['proteccion-70-70', 'proteccion-70-25', 'multisalud']),
     'proteccion-70-70': dict(
         display='Bupa + Protección 70/70',
         who='Es exclusivo para afiliados a Fonasa.',
-        fit='Tiene la misma estructura que + Protección 80/70, pero con 70% de cobertura tanto hospitalaria como ambulatoria. Es para afiliados a Fonasa que buscan una cobertura pareja, con extensión catastrófica y seguro de vida incluido. Quienes contratan hasta el 31 de diciembre de 2026 tienen una promoción sin deducible.',
+        fit='Tiene la misma estructura que + Protección 80/70, pero con 70% de cobertura tanto hospitalaria como ambulatoria. Es para afiliados a Fonasa que buscan una cobertura pareja, con extensión catastrófica y seguro de vida incluido.',
         related=['proteccion-80-70', 'proteccion-70-25', 'proteccion-ambulatorio-70']),
     'proteccion-70-25': dict(
         display='Bupa + Protección 70/25',
@@ -91,8 +92,13 @@ PLAN_COPY = {
     'multisalud': dict(
         display='Bupa MultiSalud',
         who='Es exclusivo para afiliados a Fonasa de los tramos B, C o D.',
-        fit='Es para afiliados a Fonasa (tramos B, C o D) que quieren elegir entre 3 redes de prestadores y llegar hasta 90% de cobertura en la red preferente, con extensión catastrófica de hasta UF 7.500 adicionales. Tiene el tope anual más alto de las opciones para Fonasa del sitio (UF 1.500).',
-        related=['proteccion-80-70', 'proteccion-70-70', 'seguro-catastrofico']),
+        fit='Es para afiliados a Fonasa (tramos B, C o D) que quieren elegir entre 3 redes de prestadores y llegar hasta 90% de cobertura hospitalaria en la red preferente, con extensión catastrófica de hasta UF 7.500 adicionales. Junto a MultiSalud PRO, tiene el tope anual más alto de las opciones para Fonasa del sitio (UF 1.500). Si usas mucho la atención ambulatoria, compáralo con MultiSalud PRO, que sube esa cobertura hasta 90%.',
+        related=['multisalud-pro', 'proteccion-80-70', 'seguro-catastrofico']),
+    'multisalud-pro': dict(
+        display='Bupa MultiSalud PRO',
+        who='Es exclusivo para afiliados a Fonasa de los tramos B, C o D.',
+        fit='Mantiene todo lo de MultiSalud (3 redes de prestadores, tope anual de UF 1.500 y extensión catastrófica hasta UF 7.500 adicionales) pero con más cobertura en cada red: 90% hospitalario y 90% ambulatorio en la red preferente, 80% y 70% en la Red 1, y 70% y 60% en la Red 2. Es para afiliados a Fonasa que usan seguido consultas y exámenes y quieren pagar menos copago en ellos.',
+        related=['multisalud', 'proteccion-80-70', 'seguro-catastrofico']),
     'complementa': dict(
         display='Bupa Complementa',
         who='Es exclusivo para afiliados a Isapre; no cubre a afiliados a Fonasa.',
@@ -104,9 +110,9 @@ PLAN_COPY = {
         fit='Está pensado para quien tiene enfermedades preexistentes o no quiere pasar por una declaración de salud. Cubre el 100% del copago en consultas, exámenes e imágenes dentro de la red IntegraMédica, sin deducible.',
         related=['adulto-mayor-integramedica-70', 'complementa', 'cuidado-total-60']),
     'pymes-70-smart': dict(
-        display='Bupa Pymes 70 Smart',
-        who='Es para empresas desde 5 colaboradores.',
-        fit='Es para empresas desde 5 colaboradores que quieren ofrecer cobertura de salud a su equipo: sin deducible, con tarifa única por tramo sin importar el tamaño de la empresa, telemedicina 100% sin tope y 10% adicional en prestaciones IntegraMédica. Se cotiza por titular.',
+        display='Bupa Pyme Digital',
+        who='Es para pymes con entre 5 y 350 colaboradores, afiliados a Isapre o a Fonasa.',
+        fit='Es para pymes de 5 a 350 colaboradores que quieren ofrecer un seguro de salud a su equipo: cada colaborador elige dónde atenderse, con coberturas mejoradas en IntegraMédica y las Clínicas Bupa, telemedicina 100% y beneficios de salud digital. Se puede complementar con coberturas catastrófica, dental y de vida. Se cotiza por colaborador.',
         related=['cuidado-total-70', 'seguro-catastrofico', 'integramedica-100']),
     'adulto-mayor-integramedica-70': dict(
         display='Plan Adulto Mayor IntegraMédica 70',
@@ -114,9 +120,9 @@ PLAN_COPY = {
         fit='Está pensado para personas desde los 60 años: cubre enfermedades ya diagnosticadas (sin preexistencias), con 70% en consultas, exámenes e imagenología y rescate de riesgo vital 24/7 en todo Chile.',
         related=['bupa-60-mas', 'integramedica-100', 'complementa']),
     'bupa-60-mas': dict(
-        display='Bupa 60+',
-        who='Pueden contratarlo personas desde los 60 años (hasta 84 años y 364 días), afiliadas a Isapre o Fonasa, sin declaración de salud.',
-        fit='Está pensado para mayores de 60 años que quieren cubrir sus atenciones ambulatorias y de urgencia sin pasar por una declaración de salud y sin deducible. Incluye consultas, exámenes, kinesiología y beneficios en farmacias. Cubre la hospitalización solo cuando deriva de una urgencia traumatológica; si buscas una cobertura hospitalaria más amplia, compáralo con Cuidado Total.',
+        display='Bupa 60+ Protección',
+        who='Pueden contratarlo personas desde los 60 años (hasta 84 años y 364 días), afiliadas a Isapre o Fonasa (tramos B, C o D), sin declaración de salud.',
+        fit='Está pensado para mayores de 60 años que quieren cubrir sus atenciones ambulatorias y de urgencia sin pasar por una declaración de salud y sin deducible. Se elige entre dos versiones: 50% de cobertura, con la tarifa más baja, o 70%. Incluye consultas, exámenes, kinesiología, exámenes preventivos sin costo y beneficios en farmacias. Cubre la hospitalización solo cuando deriva de una urgencia traumatológica; si buscas una cobertura hospitalaria más amplia, compáralo con Cuidado Total.',
         related=['adulto-mayor-integramedica-70', 'integramedica-100', 'cuidado-total-70']),
     'mi-dental-integramedica': dict(
         display='Mi Dental IntegraMédica 65%',
@@ -129,11 +135,11 @@ HUB_GROUPS = [
     ('Isapre o Fonasa', 'Planes que pueden contratar afiliados a cualquiera de los dos sistemas (Fonasa, tramos B, C o D).',
      ['cuidado-total-70', 'cuidado-total-80', 'cuidado-total-60', 'seguro-catastrofico', 'integramedica-100']),
     ('Exclusivos para Fonasa', 'Planes pensados para afiliados a Fonasa.',
-     ['proteccion-80-70', 'proteccion-70-70', 'proteccion-70-25', 'proteccion-ambulatorio-70', 'multisalud']),
+     ['proteccion-80-70', 'proteccion-70-70', 'proteccion-70-25', 'proteccion-ambulatorio-70', 'multisalud', 'multisalud-pro']),
     ('Si ya tienes Isapre', 'Un seguro que cubre el copago de tu plan actual.', ['complementa']),
     ('Adultos mayores', 'Cobertura desde los 60 años.', ['adulto-mayor-integramedica-70', 'bupa-60-mas']),
     ('Salud dental', 'Descuentos y limpieza anual en la red dental IntegraMédica.', ['mi-dental-integramedica']),
-    ('Empresas y pymes', 'Salud para tu equipo, desde 5 colaboradores.', ['pymes-70-smart']),
+    ('Empresas y pymes', 'Salud para tu equipo, de 5 a 350 colaboradores.', ['pymes-70-smart']),
 ]
 
 
@@ -308,8 +314,7 @@ def page(title, desc, path, body, jsonld, og_image, og_type='website', robots='i
 {body}
 </main>
 {footer}
-{wsp}
-{script}
+{wsp}{script}
 </body>
 </html>
 '''.format(title=attr(title), desc=attr(desc), url=url, og_type=og_type, og_image=og_image, body=body,
@@ -387,7 +392,8 @@ def detail_html(d, name):
         out += ['<h2>%s</h2>' % esc(ej['title']), table3(ej['head'], ej['rows']), '<p class="article-meta">%s</p>' % esc(ej['note'])]
     if d.get('tarifas'):
         t = d['tarifas']
-        out += ['<h2>%s de %s</h2>' % (esc(t['title']), esc(name)), table(t['head'], t['rows']),
+        tbl = table(t['head'], t['rows']) if len(t['head']) == 2 else table3(t['head'], t['rows'])
+        out += ['<h2>%s de %s</h2>' % (esc(t['title']), esc(name)), tbl,
                 '<p class="article-meta">%s</p>' % esc(t['note'])]
     out += ['<h2>Requisitos para contratar</h2>', bullets(d['requisitos']),
             '<h2>Deducible y condiciones</h2>', bullets(d['condiciones'])]
@@ -404,7 +410,7 @@ GUIDE_LINKS = {
     'cuidado-total-70': [GUIDE_COPAGO], 'cuidado-total-80': [GUIDE_COPAGO], 'cuidado-total-60': [GUIDE_COPAGO],
     'seguro-catastrofico': [GUIDE_CAT, GUIDE_COPAGO],
     'proteccion-80-70': [GUIDE_COPAGO], 'proteccion-70-70': [GUIDE_COPAGO, GUIDE_CAT], 'proteccion-70-25': [GUIDE_COPAGO],
-    'proteccion-ambulatorio-70': [GUIDE_COPAGO], 'multisalud': [GUIDE_CAT], 'complementa': [GUIDE_COPAGO],
+    'proteccion-ambulatorio-70': [GUIDE_COPAGO], 'multisalud': [GUIDE_CAT], 'multisalud-pro': [GUIDE_CAT], 'complementa': [GUIDE_COPAGO],
     'integramedica-100': [GUIDE_ADULTOS, GUIDE_COPAGO], 'adulto-mayor-integramedica-70': [GUIDE_ADULTOS],
     'bupa-60-mas': [GUIDE_ADULTOS], 'mi-dental-integramedica': [GUIDE_ADULTOS],
 }
@@ -434,8 +440,13 @@ def build_plan(plan, slug, by_slug):
         ('¿Quién puede contratar %s?' % d, c['who']),
     ]
     if det and det.get('tarifas'):
+        t = det['tarifas']
+        if len(t['head']) == 2:
+            precios = '; '.join('%s, %s' % (a, b) for a, b in t['rows'])
+        else:
+            precios = '; '.join('%s, %s (%s) o %s (%s)' % (r[0], r[1], t['head'][1], r[2], t['head'][2]) for r in t['rows'])
         faqs.append(('¿Cuánto cuesta %s?' % d,
-                     'La tarifa mensual depende de la edad: %s. Son tarifas brutas mensuales en UF.' % '; '.join('%s, %s' % (a, b) for a, b in det['tarifas']['rows'])))
+                     'La tarifa mensual depende de la edad: %s. Son tarifas brutas mensuales en UF.' % precios))
     elif label == 'desde':
         faqs.append(('¿Cuánto cuesta %s?' % d,
                      'Tiene un valor referencial desde %s. El precio final depende de tu edad y de tu composición familiar; al cotizar recibes los valores reales para tu caso.' % price))
@@ -607,9 +618,9 @@ ARTICLE = '''<section class="page-hero" style="padding-bottom:32px;">
       <li><strong>Si estás en Fonasa:</strong> existen planes exclusivos, como <a href="/planes/proteccion-80-70/">+ Protección 80/70</a>, <a href="/planes/proteccion-70-70/">+ Protección 70/70</a>, <a href="/planes/proteccion-70-25/">+ Protección 70/25</a>, <a href="/planes/proteccion-ambulatorio-70/">+ Protección Ambulatorio 70</a> y <a href="/planes/multisalud/">MultiSalud</a> (tramos B, C o D).</li>
       <li><strong>Si ya tienes Isapre:</strong> <a href="/planes/complementa/">Bupa Complementa</a> cubre el copago al mismo porcentaje que tu plan actual y no tiene deducible. Es exclusivo para afiliados a Isapre y se contrata con declaración de salud.</li>
       <li><strong>En cualquiera de los dos (en Fonasa, tramos B, C o D):</strong> <a href="/planes/cuidado-total-70/">Cuidado Total 70</a>, <a href="/planes/cuidado-total-80/">80</a> y <a href="/planes/cuidado-total-60/">60</a>, el <a href="/planes/seguro-catastrofico/">Seguro Catastrófico</a> y el <a href="/planes/integramedica-100/">Plan IntegraMédica 100%</a>, que no pide declaración de salud.</li>
-      <li><strong>Desde los 60 años:</strong> <a href="/planes/adulto-mayor-integramedica-70/">Adulto Mayor IntegraMédica 70</a> y <a href="/planes/bupa-60-mas/">Bupa 60+</a>, que no pide declaración de salud.</li>
+      <li><strong>Desde los 60 años:</strong> <a href="/planes/adulto-mayor-integramedica-70/">Adulto Mayor IntegraMédica 70</a> y <a href="/planes/bupa-60-mas/">Bupa 60+ Protección</a>, que no pide declaración de salud.</li>
       <li><strong>Para tu salud bucal:</strong> <a href="/planes/mi-dental-integramedica/">Mi Dental IntegraMédica 65%</a>, que no exige pertenecer a Isapre ni a Fonasa.</li>
-      <li><strong>Para empresas:</strong> <a href="/planes/pymes-70-smart/">Pymes 70 Smart</a>, desde 5 colaboradores.</li>
+      <li><strong>Para empresas:</strong> <a href="/planes/pymes-70-smart/">Pyme Digital</a>, para pymes de 5 a 350 colaboradores.</li>
     </ul>
 
     <h2>Preguntas para decidir</h2>

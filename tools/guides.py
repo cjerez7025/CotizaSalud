@@ -47,7 +47,7 @@ CATASTROFICO_BODY = '''
 <h2>Qué es y cómo funciona</h2>
 <p>Un seguro catastrófico es un seguro complementario de salud que se activa ante enfermedades, accidentes y tratamientos oncológicos de alto costo. En el caso del [[cat]], la cobertura es de libre elección: tú eliges el centro médico o la clínica donde atenderte.</p>
 [[funciona]]
-<p>Funciona sobre lo que cubre tu sistema previsional: cubre hasta el 100% de las prestaciones que tu Isapre o Fonasa cubren, y para las prestaciones que tu sistema no cubre, el seguro aporta el 50% (Isapre) o el 25% (Fonasa). Antes de que el seguro pague, se descuenta un deducible por evento.</p>
+<p>Funciona sobre lo que cubre tu sistema previsional: cubre el 100% (si eres de Isapre) o el 50% (si eres de Fonasa) de las prestaciones que tu sistema cubre, y para las prestaciones que tu sistema no cubre, el seguro aporta el 50% (Isapre) o el 25% (Fonasa). Antes de que el seguro pague, se descuenta un deducible por evento.</p>
 
 <h2>Las cifras del Seguro Bupa Catastrófico</h2>
 [[cifras]]
@@ -111,11 +111,11 @@ CATASTROFICO_FAQ = [
     ('¿Qué es un seguro catastrófico de salud?',
      'Es un seguro complementario que se activa ante enfermedades, accidentes y tratamientos oncológicos de alto costo. No está pensado para las atenciones habituales, sino para eventos graves.'),
     ('¿Cuánto cubre el Seguro Bupa Catastrófico?',
-     'Hasta el 100% de las prestaciones que cubre tu Isapre o Fonasa, y 50% (Isapre) o 25% (Fonasa) de las que tu sistema no cubre. El tope por evento es de UF 30.000 hasta los 69 años y de UF 5.000 desde los 70 años.'),
+     'El 100% (Isapre) o el 50% (Fonasa) de las prestaciones que cubre tu sistema de salud, y 50% (Isapre) o 25% (Fonasa) de las que tu sistema no cubre. El tope por evento es de UF 30.000 hasta los 69 años y de UF 5.000 desde los 70 años.'),
     ('¿Tiene deducible el Seguro Bupa Catastrófico?',
      'Sí: UF 100 por evento hasta los 65 años y UF 200 desde los 66 años. Es $0 para 5 patologías: cáncer primario, infarto al miocardio, trasplante de órganos mayores, accidente vascular encefálico y apendicitis.'),
     ('¿Cuánto cuesta el Seguro Bupa Catastrófico?',
-     'La tarifa mensual depende de la edad: parte en UF 0,25 para menores de 18 años y UF 0,39 de 18 a 25 años, y llega a UF 3,21 entre los 71 y 75 años.'),
+     'La tarifa mensual depende de la edad: parte en UF 0,25 para menores de 18 años y UF 0,39 de 18 a 25 años, y llega a UF 3,21 entre los 71 y 75 años. En las renovaciones sigue el tramo de edad: UF 4,89 de 76 a 80 años, UF 6,10 de 81 a 90 y UF 6,79 desde los 91.'),
     ('¿Quién puede contratar el Seguro Bupa Catastrófico?',
      'Afiliados a Isapre o a Fonasa (tramos B, C o D), con declaración personal de salud aprobada. El titular puede ingresar desde los 18 hasta los 75 años y 364 días, y no hay límite de edad de permanencia.'),
 ]
@@ -139,8 +139,8 @@ ADULTOS_BODY = '''
 <h3>[[am]]</h3>
 <p>Cubre el 70% en consultas, exámenes de laboratorio e imagenología, con un tope por beneficiario de UF 25, en la red de centros médicos IntegraMédica. Cubre enfermedades preexistentes e incluye rescate de riesgo vital 24/7 en todo el país. Ingreso desde los 60 hasta los 84 años y 364 días, con permanencia hasta los 99 años y 364 días.</p>
 <h3>[[m60]]</h3>
-<p>Cubre el 70% de las atenciones ambulatorias, de urgencia y hospitalizaciones derivadas de urgencia traumatológica, con un tope anual de UF 200. No pide declaración de salud, no tiene deducible y no exige bonificación mínima. Ingreso desde los 60 hasta los 84 años y 364 días, sin límite de edad de permanencia.</p>
-<p>Su tarifa mensual depende de la edad:</p>
+<p>Tiene dos versiones, con 50% o 70% de cobertura sobre las atenciones ambulatorias, de urgencia y hospitalizaciones derivadas de urgencia traumatológica, en Clínica Bupa Santiago, Clínica Bupa Reñaca y la red IntegraMédica, con un tope anual de UF 200. Incluye exámenes preventivos sin costo. No pide declaración de salud, no tiene deducible y no exige bonificación mínima. Ingreso desde los 60 hasta los 84 años y 364 días, sin límite de edad de permanencia.</p>
+<p>Su tarifa mensual depende de la edad y de la versión:</p>
 [[tarifas]]
 <p class="article-meta">Tarifas brutas mensuales en UF, con recaudación anticipada de prima.</p>
 
@@ -165,7 +165,7 @@ def _adultos():
         (_plan('seguro-catastrofico', 'Catastrófico'), 'De 18 a 75 años y 364 días', 'Con declaración personal de salud aprobada'),
         (_plan('complementa', 'Complementa (solo Isapre)'), 'De 18 a 70 años y 364 días', 'Con declaración de salud'),
     ])
-    tarifas = _table(('Edad', 'Tarifa mensual'), [(_e(a), _e(b)) for a, b in _TARIFAS_60])
+    tarifas = _table(tuple(DETAIL['bupa-60-mas']['tarifas']['head']), [tuple(_e(c) for c in r) for r in _TARIFAS_60])
     bul1 = _bul([
         _plan('adulto-mayor-integramedica-70', 'Adulto Mayor IntegraMédica 70') + ': cubre enfermedades preexistentes.',
         _plan('bupa-60-mas', 'Bupa 60+') + ': sin declaración de salud.',
@@ -190,8 +190,8 @@ ADULTOS_FAQ = [
      'Sí. Bupa 60+, IntegraMédica 100% y Mi Dental IntegraMédica 65% no piden declaración de salud.'),
     ('¿Qué seguro cubre enfermedades preexistentes?',
      'Adulto Mayor IntegraMédica 70, IntegraMédica 100% y Mi Dental IntegraMédica 65% cubren enfermedades preexistentes. En los seguros que piden declaración de salud, las preexistencias pueden quedar excluidas según la póliza.'),
-    ('¿Cuánto cuesta Bupa 60+?',
-     'La tarifa mensual va de UF 1,03 entre los 60 y 64 años hasta UF 1,67 desde los 81 años.'),
+    ('¿Cuánto cuesta Bupa 60+ Protección?',
+     'Entre los 60 y 64 años, la tarifa mensual es de UF 0,88 en la versión 50% y de UF 1,13 en la versión 70%; desde los 81 años es de UF 1,40 y UF 1,84, respectivamente.'),
     ('¿IntegraMédica 100% sirve para mayores de 65 años?',
      'No para contratarlo: el contratante puede ingresar hasta los 64 años y 364 días, y la permanencia llega hasta los 74 años y 364 días.'),
 ]
