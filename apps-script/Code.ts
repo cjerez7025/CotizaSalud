@@ -252,6 +252,11 @@ function sendClientEmail(input: CotizacionInput, config: ConfigValues): void {
     'image/png',
     'instagram-icon.png'
   );
+  const fotoBlob = Utilities.newBlob(
+    Utilities.base64Decode(VERONICA_FOTO_BASE64),
+    'image/jpeg',
+    'veronica-palacios.jpg'
+  );
 
   MailApp.sendEmail({
     to: input.email as string,
@@ -260,15 +265,14 @@ function sendClientEmail(input: CotizacionInput, config: ConfigValues): void {
     htmlBody,
     name: config.remitenteNombre,
     replyTo: config.adminEmail,
-    inlineImages: { bupaLogo: logoBlob, instagramIcon: instagramIconBlob },
+    inlineImages: { bupaLogo: logoBlob, instagramIcon: instagramIconBlob, veronicaFoto: fotoBlob },
   });
 }
 
 /**
- * Firma en HTML para el correo del cliente, con los datos de la ejecutiva
- * (hoja "Ejecutivos") y el logo de Bupa embebido. El handle de Instagram se
- * lee de la columna "instagram" del Sheet; si está vacía, usa un valor por
- * defecto para no dejar la firma sin ese dato.
+ * Firma en HTML para el correo del cliente, con los datos fijos de la ejecutiva
+ * (EJECUTIVA_FIJA), su foto y el logo de Bupa, todo embebido en el correo. La foto
+ * (VERONICA_FOTO_BASE64, en Logo.ts) es la de Verónica Palacios.
  */
 function buildSignatureHtml(
   ejecutiva: Record<string, string> | null,
@@ -282,13 +286,20 @@ function buildSignatureHtml(
   const waDigits = telefono.toString().replace(/[^0-9]/g, '');
 
   return `
-    <table cellpadding="0" cellspacing="0" border="0" style="font-family:Arial,Helvetica,sans-serif;margin-top:22px;padding-top:14px;border-top:2px solid #0079C8;max-width:340px;">
-      <tr><td style="font-weight:bold;font-size:15px;color:#0A2A43;padding-bottom:2px;">${nombre}</td></tr>
-      ${cargo ? `<tr><td style="font-size:11px;letter-spacing:.06em;color:#0079C8;font-weight:bold;padding-bottom:10px;">${cargo.toUpperCase()}</td></tr>` : ''}
-      <tr><td style="font-size:13px;color:#4C6478;padding:3px 0;">✉️&nbsp; <a href="mailto:${correo}" style="color:#4C6478;text-decoration:none;">${correo}</a></td></tr>
-      <tr><td style="font-size:13px;color:#25D366;padding:3px 0;">💬&nbsp; <a href="https://wa.me/${waDigits}" style="color:#25D366;text-decoration:none;">${telefono}</a></td></tr>
-      <tr><td style="font-size:13px;color:#C13584;padding:3px 0;"><img src="cid:instagramIcon" width="16" height="16" alt="Instagram" style="vertical-align:middle;border:0;">&nbsp; <a href="https://instagram.com/${instagram}" style="color:#C13584;text-decoration:none;">${instagram}</a></td></tr>
-      <tr><td style="padding:12px 0 4px;"><img src="cid:bupaLogo" width="88" alt="Bupa Seguros" style="display:block;border:0;"></td></tr>
+    <table cellpadding="0" cellspacing="0" border="0" style="font-family:Arial,Helvetica,sans-serif;margin-top:22px;border-top:2px solid #0079C8;max-width:420px;">
+      <tr>
+        <td valign="top" style="padding:14px 16px 0 0;"><img src="cid:veronicaFoto" width="72" height="72" alt="${nombre}" style="display:block;border:0;border-radius:50%;"></td>
+        <td valign="top" style="padding-top:14px;">
+          <table cellpadding="0" cellspacing="0" border="0" style="font-family:Arial,Helvetica,sans-serif;">
+            <tr><td style="font-weight:bold;font-size:15px;color:#0A2A43;padding-bottom:2px;">${nombre}</td></tr>
+            ${cargo ? `<tr><td style="font-size:11px;letter-spacing:.06em;color:#0079C8;font-weight:bold;padding-bottom:10px;">${cargo.toUpperCase()}</td></tr>` : ''}
+            <tr><td style="font-size:13px;color:#4C6478;padding:3px 0;">✉️&nbsp; <a href="mailto:${correo}" style="color:#4C6478;text-decoration:none;">${correo}</a></td></tr>
+            <tr><td style="font-size:13px;color:#25D366;padding:3px 0;">💬&nbsp; <a href="https://wa.me/${waDigits}" style="color:#25D366;text-decoration:none;">${telefono}</a></td></tr>
+            <tr><td style="font-size:13px;color:#C13584;padding:3px 0;"><img src="cid:instagramIcon" width="16" height="16" alt="Instagram" style="vertical-align:middle;border:0;">&nbsp; <a href="https://instagram.com/${instagram}" style="color:#C13584;text-decoration:none;">${instagram}</a></td></tr>
+            <tr><td style="padding:12px 0 4px;"><img src="cid:bupaLogo" width="88" alt="Bupa Seguros" style="display:block;border:0;"></td></tr>
+          </table>
+        </td>
+      </tr>
     </table>
   `;
 }
