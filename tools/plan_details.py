@@ -14,7 +14,7 @@ NEW_PLANS = {
                'Incluye seguro de vida por muerte accidental (UF 500)'],
         price_label='Tope anual', price='UF 500 /año',
         img='images/plans/proteccion-70-70.jpg', eyebrow='Exclusivo Fonasa',
-        blurb='70% de cobertura hospitalaria y 25% ambulatoria en Clínica Bupa Santiago, Clínica Bupa Reñaca y la red IntegraMédica, con extensión catastrófica hasta UF 9.500 y seguro de vida incluido.'),
+        blurb='70% de cobertura hospitalaria y 25% ambulatoria en Clínica Bupa Santiago, Clínica Bupa Reñaca y toda la red IntegraMédica, con extensión catastrófica hasta UF 9.500 y seguro de vida incluido.'),
     'multisalud-pro': dict(
         name='MultiSalud PRO', tag='Exclusivo Fonasa · Tramos B, C o D',
         feats=['Hasta 90% hospitalario y 90% ambulatorio en la red preferente',

@@ -46,6 +46,9 @@ def attr(t):
 # --------------------------------------------------------------------------
 # Contenido editorial por plan. Solo usa datos que ya estan en el sitio.
 # --------------------------------------------------------------------------
+# Frase de la ficha de + Protección (portal de Bupa): donde se atiende el plan.
+ATENCION_PROT = 'Atención oportuna y de calidad, para ti y tu familia, en Clínica Bupa Santiago, Clínica Bupa Reñaca y toda la red IntegraMédica.'
+
 PLAN_COPY = {
     'cuidado-total-70': dict(
         display='Bupa Cuidado Total 70',
@@ -72,17 +75,18 @@ PLAN_COPY = {
         display='Bupa + Protección 80/70',
         who='Es exclusivo para afiliados a Fonasa.',
         lead='80% de cobertura hospitalaria y 70% ambulatoria en Clínica Bupa Santiago, Clínica Bupa Reñaca y toda la red IntegraMédica, con extensión catastrófica hasta UF 9.500 y seguro de vida incluido.',
-        fit='Es para afiliados a Fonasa que quieren cobertura hospitalaria alta (80%) y ambulatoria (70%), con atención en Clínica Bupa Santiago, Clínica Bupa Reñaca y la red IntegraMédica. Incluye extensión catastrófica y seguro de vida por muerte accidental. Si prefieres 70% también en hospitalización, revisa + Protección 70/70.',
+        fit=ATENCION_PROT + ' Es para afiliados a Fonasa que quieren cobertura hospitalaria alta (80%) y ambulatoria (70%). Incluye extensión catastrófica y seguro de vida por muerte accidental. Si prefieres 70% también en hospitalización, revisa + Protección 70/70.',
         related=['proteccion-70-70', 'proteccion-70-25', 'multisalud']),
     'proteccion-70-70': dict(
         display='Bupa + Protección 70/70',
         who='Es exclusivo para afiliados a Fonasa.',
-        fit='Tiene la misma estructura que + Protección 80/70, pero con 70% de cobertura tanto hospitalaria como ambulatoria. Es para afiliados a Fonasa que buscan una cobertura pareja, con extensión catastrófica y seguro de vida incluido.',
+        lead='70% de cobertura hospitalaria y ambulatoria en Clínica Bupa Santiago, Clínica Bupa Reñaca y toda la red IntegraMédica, con extensión catastrófica hasta UF 9.500 y seguro de vida incluido.',
+        fit=ATENCION_PROT + ' Tiene la misma estructura que + Protección 80/70, pero con 70% de cobertura tanto hospitalaria como ambulatoria. Es para afiliados a Fonasa que buscan una cobertura pareja, con extensión catastrófica y seguro de vida incluido.',
         related=['proteccion-80-70', 'proteccion-70-25', 'proteccion-ambulatorio-70']),
     'proteccion-70-25': dict(
         display='Bupa + Protección 70/25',
         who='Es exclusivo para afiliados a Fonasa.',
-        fit='Tiene la misma estructura que + Protección 80/70 y 70/70 (base de salud hasta UF 500, extensión catastrófica hasta UF 9.500 y seguro de vida incluido), con 70% de cobertura hospitalaria y 25% ambulatoria. Es para afiliados a Fonasa que priorizan tener respaldo ante una hospitalización y usan poco la atención ambulatoria.',
+        fit=ATENCION_PROT + ' Tiene la misma estructura que + Protección 80/70 y 70/70 (base de salud hasta UF 500, extensión catastrófica hasta UF 9.500 y seguro de vida incluido), con 70% de cobertura hospitalaria y 25% ambulatoria. Es para afiliados a Fonasa que priorizan tener respaldo ante una hospitalización y usan poco la atención ambulatoria.',
         related=['proteccion-70-70', 'proteccion-80-70', 'proteccion-ambulatorio-70']),
     'proteccion-ambulatorio-70': dict(
         display='Bupa + Protección Ambulatorio 70',
