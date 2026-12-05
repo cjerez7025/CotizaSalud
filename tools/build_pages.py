@@ -311,7 +311,7 @@ def page(title, desc, path, body, jsonld, og_image, og_type='website', robots='i
 {fonts}
 <link rel="stylesheet" href="/assets/site.css">
 <link rel="stylesheet" href="/assets/pages.css">
-<link rel="stylesheet" href="/assets/theme.css?v=20261204">
+<link rel="stylesheet" href="/assets/theme.css?v=20261205">
 <meta name="theme-color" content="#0F3153">
 {jsonld}
 <script>window.va = window.va || function () {{ (window.vaq = window.vaq || []).push(arguments); }};</script>

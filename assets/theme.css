@@ -215,3 +215,16 @@ html.motion [data-rv].in{opacity:1;transform:none}
 .promo-bar-cta:hover{background:linear-gradient(135deg,#FBE3AE,#EBB04C);color:#1A2430;}
 .promo-bar-note{display:block;text-align:center;font-size:11.5px;color:rgba(255,255,255,.88);padding:0 16px 8px;}
 @media (max-width:760px){.promo-bar p{font-size:13.5px;}.promo-bar-in{gap:8px;}}
+
+/* ---------- Banner destacado: Bupa Cuidado Total para quienes ya tienen Isapre (portada) ---------- */
+.feature-banner{padding:56px 0 8px;}
+.fb-card{max-width:920px;margin:0 auto;border-radius:26px;overflow:hidden;border:1px solid var(--line);box-shadow:0 30px 80px rgba(0,0,0,.4);background:var(--card);}
+.fb-img{display:block;line-height:0;}
+.fb-img img{display:block;width:100%;height:auto;transition:transform .6s cubic-bezier(.2,.8,.2,1);}
+.fb-card:hover .fb-img img{transform:scale(1.015);}
+.fb-bar{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;padding:20px 26px;border-top:1px solid var(--line);background:linear-gradient(170deg,#1B4873,#153E67);}
+.fb-bar p{margin:0;flex:1 1 340px;color:#E6F0F8;font-size:15px;line-height:1.55;}
+.fb-bar p b{color:#fff;}
+.fb-ctas{display:flex;gap:12px;flex-wrap:wrap;}
+.fb-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
+@media (max-width:760px){.feature-banner{padding:36px 0 4px;}.fb-bar{padding:18px;}.fb-ctas{width:100%;flex-direction:column;}.fb-ctas .btn{width:100%;text-align:center;justify-content:center;white-space:normal;}}
