@@ -196,3 +196,22 @@ html.motion [data-rv].in{opacity:1;transform:none}
   .modal-card .cta-form textarea{min-height:64px}
 }
 
+
+/* ---------- Descuento de Navidad: popup (portada) y cinta de aviso (todas las paginas), hasta el 24 de diciembre de 2026 ---------- */
+#promoModal{z-index:330;}
+.promo-card{position:relative;width:min(880px,94vw,calc((100dvh - 40px) * 1.5467));border-radius:22px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.55);}
+#promoModal.open .promo-card{animation:modalPopIn .45s cubic-bezier(.16,1,.3,1);}
+.promo-card img{display:block;width:100%;height:auto;}
+.promo-cta{position:absolute;left:29.6%;top:89.4%;width:40.8%;height:8.9%;border-radius:999px;}
+.promo-x{position:absolute;left:93.8%;top:.6%;width:5.2%;height:7.5%;min-width:30px;min-height:30px;padding:0;border:0;border-radius:50%;background:transparent;cursor:pointer;}
+.promo-cta:focus-visible,.promo-x:focus-visible{outline:3px solid #fff;outline-offset:2px;}
+.promo-bar{background:linear-gradient(90deg,#A8102A,#D12A41 55%,#A8102A);color:#fff;border-bottom:1px solid rgba(255,255,255,.22);position:relative;z-index:5;}
+.promo-bar[hidden]{display:none;}
+.promo-bar-in{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;padding-top:10px;padding-bottom:6px;text-align:center;}
+.promo-bar-tag{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:4px 10px;}
+.promo-bar p{margin:0;font-size:15px;font-weight:600;color:#fff;}
+.promo-bar p b{font-weight:800;}
+.promo-bar-cta{font-size:13.5px;font-weight:800;color:#1A2430;background:linear-gradient(135deg,#F7D58E,#E0A33E);border-radius:999px;padding:7px 16px;text-decoration:none;white-space:nowrap;}
+.promo-bar-cta:hover{background:linear-gradient(135deg,#FBE3AE,#EBB04C);color:#1A2430;}
+.promo-bar-note{display:block;text-align:center;font-size:11.5px;color:rgba(255,255,255,.88);padding:0 16px 8px;}
+@media (max-width:760px){.promo-bar p{font-size:13.5px;}.promo-bar-in{gap:8px;}}

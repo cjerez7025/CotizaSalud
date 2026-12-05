@@ -628,7 +628,7 @@
     .reveal{opacity:1;transform:none;transition:none;}
   }
 </style>
-<link rel="stylesheet" href="/assets/theme.css?v=20261127">
+<link rel="stylesheet" href="/assets/theme.css?v=20261204">
 <meta name="theme-color" content="#0F3153">
 <link rel="preload" as="image" href="images/plans/cuidado-total-70-1200.webp" imagesrcset="images/plans/cuidado-total-70-640.webp 640w, images/plans/cuidado-total-70-1200.webp 1200w" imagesizes="(max-width: 760px) 100vw, 1180px" fetchpriority="high">
 <!-- Vercel Web Analytics: se activa en vercel.com > proyecto > Analytics -->
@@ -686,6 +686,17 @@
     <a href="#contacto" class="btn btn-primary" style="width:100%;">Cotiza gratis</a>
   </nav>
 </header>
+
+<!-- CINTA DE LA OFERTA DE NAVIDAD (se muestra hasta el 24 de diciembre de 2026) -->
+<div class="promo-bar" id="promoBar" role="region" aria-label="Descuento de Navidad" hidden>
+  <div class="wrap promo-bar-in">
+    <span class="promo-bar-tag">Descuento de Navidad</span>
+    <p><b>20% de descuento en la prima por siempre</b> al contratar tu seguro de salud Bupa hasta el 24 de diciembre.</p>
+    <a class="promo-bar-cta" href="#contacto">Cotizar con descuento</a>
+  </div>
+  <small class="promo-bar-note">Promoción de Bupa Seguros vigente hasta el 24 de diciembre de 2026, sujeta a las condiciones de la compañía. Confirma los detalles al cotizar.</small>
+</div>
+<script>(function(){var b=document.getElementById('promoBar');if(b&&new Date()<new Date('2026-12-25T00:00:00-03:00'))b.hidden=false;})();</script>
 
 <main>
   <!-- HERO -->
@@ -1347,6 +1358,15 @@
 
 <a href="https://wa.me/56985937193?text=Hola%2C%20quiero%20cotizar%20un%20seguro%20de%20salud%20Bupa" class="wsp-float js-wsp-link" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp"><svg class="icon-wsp" aria-hidden="true"><use href="#icon-wsp"></use></svg></a>
 
+<!-- POPUP DE LA OFERTA DE NAVIDAD (se muestra hasta el 24 de diciembre de 2026) -->
+<div class="modal-overlay" id="promoModal" role="dialog" aria-modal="true" aria-label="Descuento de Navidad: 20% de descuento en la prima por siempre">
+  <div class="promo-card">
+    <img src="/images/promo/descuento-navidad-1200.webp" srcset="/images/promo/descuento-navidad-640.webp 640w, /images/promo/descuento-navidad-1200.webp 1200w" sizes="(max-width: 940px) 94vw, 880px" width="1200" height="776" alt="¡Descuento de Navidad! 20% de descuento en la prima por siempre. Contrata tu seguro hoy con Bupa." decoding="async">
+    <a class="promo-cta" href="#contacto" aria-label="Contrata tu seguro hoy: ir al formulario de cotización"></a>
+    <button class="promo-x" type="button" aria-label="Cerrar"></button>
+  </div>
+</div>
+
 <!-- MODAL DE BIENVENIDA -->
 <div class="modal-overlay" id="welcomeModal">
   <div class="modal-card">
@@ -1464,12 +1484,41 @@
 
 
 <script>
+  // ---- Popup de la oferta de Navidad: al entrar, una vez por sesion, hasta el 24 de diciembre de 2026 (hora de Chile) ----
+  try{
+    var promo = document.getElementById('promoModal');
+    var promoSeen = false;
+    try{ promoSeen = sessionStorage.getItem('promoNavidad20') === '1'; }catch(e){}
+    if(promo && new Date() < new Date('2026-12-25T00:00:00-03:00') && !promoSeen){
+      window.__promoShown = true;
+      var promoEvt = function(n){ try{ if(window.gtag) gtag('event', n, { promo: 'descuento-navidad-20' }); }catch(e){} };
+      var openPromo = function(){
+        promo.classList.add('open'); document.body.style.overflow = 'hidden';
+        try{ sessionStorage.setItem('promoNavidad20', '1'); }catch(e){}
+        promoEvt('promo_view');
+      };
+      // Al cerrar el popup de la oferta, el formulario de cotizacion se abre solo (tras afterMs)
+      var closePromo = function(afterMs){
+        promo.classList.remove('open'); document.body.style.overflow = '';
+        setTimeout(function(){ if(typeof openModal === 'function') openModal(); }, afterMs);
+      };
+      var promoImg = promo.querySelector('img');
+      if(promoImg.complete) setTimeout(openPromo, 600); else promoImg.addEventListener('load', function(){ setTimeout(openPromo, 300); });
+      promo.querySelector('.promo-x').addEventListener('click', function(){ closePromo(5000); });
+      promo.querySelector('.promo-cta').addEventListener('click', function(e){ e.preventDefault(); promoEvt('promo_click'); closePromo(250); });
+      promo.addEventListener('click', function(e){ if(e.target === promo) closePromo(5000); });
+      document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && promo.classList.contains('open')) closePromo(5000); });
+    }
+  }catch(err){ console.error('promo modal error', err); }
+</script>
+
+<script>
   // ---- Welcome modal (se registra primero y de forma aislada) ----
   try{
     var modal = document.getElementById('welcomeModal');
     var openModal = function(){ modal.classList.add('open'); document.body.style.overflow = 'hidden'; };
     var closeModal = function(){ modal.classList.remove('open'); document.body.style.overflow = ''; };
-    setTimeout(openModal, 10000);
+    setTimeout(function(){ if(!window.__promoShown) openModal(); }, 10000);
     document.getElementById('modalClose').addEventListener('click', closeModal);
     document.getElementById('modalLater').addEventListener('click', closeModal);
     modal.addEventListener('click', function(e){ if(e.target === modal) closeModal(); });

@@ -263,8 +263,26 @@ def _min_header():
 
 MIN_HEADER = MIN_FOOTER = None   # se completan en main (dependen de shared)
 
-def page(title, desc, path, body, jsonld, og_image, og_type='website', robots='index, follow', minimal=False):
+# Oferta de Navidad de Bupa Seguros: cinta bajo la cabecera, solo hasta el 24 de diciembre de 2026 (hora de Chile).
+PROMO_END = '2026-12-25T00:00:00-03:00'
+
+
+def promo_bar(href):
+    return ('<div class="promo-bar" id="promoBar" role="region" aria-label="Descuento de Navidad" hidden>'
+            '<div class="wrap promo-bar-in"><span class="promo-bar-tag">Descuento de Navidad</span>'
+            '<p><b>20%% de descuento en la prima por siempre</b> al contratar tu seguro de salud Bupa hasta el 24 de diciembre.</p>'
+            '<a class="promo-bar-cta" href="%s">Cotizar con descuento</a></div>'
+            '<small class="promo-bar-note">Promoción de Bupa Seguros vigente hasta el 24 de diciembre de 2026, sujeta a las condiciones de la compañía. '
+            'Confirma los detalles al cotizar.</small></div>\n'
+            "<script>(function(){var b=document.getElementById('promoBar');if(b&&new Date()<new Date('%s'))b.hidden=false;})();</script>"
+            % (href, PROMO_END))
+
+
+def page(title, desc, path, body, jsonld, og_image, og_type='website', robots='index, follow', minimal=False, promo='auto'):
     url = SITE + path
+    if promo == 'auto':
+        promo = None if minimal else '/#contacto'
+    promo_html = promo_bar(promo) if promo else ''
     body = re.sub(r'(<section class="page-hero"[^>]*>)', lambda m: m.group(1) + BG_FX, body)
     body = body.replace('<h1>', '<h1 data-words>', 1)
     header = MIN_HEADER if minimal else shared['header']
@@ -293,7 +311,7 @@ def page(title, desc, path, body, jsonld, og_image, og_type='website', robots='i
 {fonts}
 <link rel="stylesheet" href="/assets/site.css">
 <link rel="stylesheet" href="/assets/pages.css">
-<link rel="stylesheet" href="/assets/theme.css?v=20261127">
+<link rel="stylesheet" href="/assets/theme.css?v=20261204">
 <meta name="theme-color" content="#0F3153">
 {jsonld}
 <script>window.va = window.va || function () {{ (window.vaq = window.vaq || []).push(arguments); }};</script>
@@ -314,6 +332,7 @@ def page(title, desc, path, body, jsonld, og_image, og_type='website', robots='i
 <div id="progress"></div>
 {sprite}
 {header}
+{promo}
 <main>
 {body}
 </main>
@@ -323,7 +342,7 @@ def page(title, desc, path, body, jsonld, og_image, og_type='website', robots='i
 </html>
 '''.format(title=attr(title), desc=attr(desc), url=url, og_type=og_type, og_image=og_image, body=body,
            icon=shared['icon'], fonts=shared['fonts'], jsonld='\n'.join(jsonld),
-           ga=GA_ID, aw=AW_ID, robots=robots, sprite=shared['sprite'], header=header, footer=footer,
+           ga=GA_ID, aw=AW_ID, robots=robots, sprite=shared['sprite'], header=header, promo=promo_html, footer=footer,
            wsp=shared['wsp'], script=phone_script(shared['webapp']))
 
 
@@ -885,7 +904,7 @@ def build_ads_landing(by_slug):
         body = body.replace('[[%s]]' % k, v)
     title = 'Asesoría gratuita en seguros complementarios de salud | CotizaSalud'
     desc = 'Cotiza tu seguro complementario de salud con asesoría gratuita. Para afiliados a Fonasa e Isapre. Respuesta en menos de 24 horas.'
-    return path, page(title, desc, path, body, [], SITE + '/images/plans/cuidado-total-70.jpg', robots='noindex, follow', minimal=True)
+    return path, page(title, desc, path, body, [], SITE + '/images/plans/cuidado-total-70.jpg', robots='noindex, follow', minimal=True, promo='#lpWrap')
 
 
 def build_ads_thanks():
